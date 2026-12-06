@@ -1,22 +1,22 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Квест-симулятор: Одновимірні масиви (списки) у Python</title>
+    <title>Python Quest: Рядкові величини (9 клас) 🐍🚀</title>
     <style>
         :root {
-            --bg-app: #0b1120;
-            --bg-card: #151f32;
-            --bg-theory: #172554;
-            --bg-editor: #090d16;
-            --accent-cyan: #38bdf8;
-            --accent-amber: #f59e0b;
-            --accent-green: #22c55e;
+            --bg-dark: #090d16;
+            --card-bg: #111827;
+            --terminal-bg: #030712;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
             --accent-red: #ef4444;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-slate: #2b3a55;
+            --accent-yellow: #f59e0b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #1f2937;
         }
 
         * {
@@ -27,890 +27,633 @@
         }
 
         body {
-            background-color: var(--bg-app);
-            background-image:
-                radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 82% 85%, rgba(245, 158, 11, 0.07) 0%, transparent 45%);
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(6, 182, 212, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            padding: 16px;
+            padding: 20px;
+            overflow-x: hidden;
         }
 
-        .shell {
+        .container {
             width: 100%;
             max-width: 900px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-slate);
-            border-radius: 16px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-            overflow: hidden;
+            position: relative;
+            z-index: 2;
         }
 
-        /* Верхня панель */
-        .topbar {
-            background: #080c17;
-            padding: 15px 24px;
-            border-bottom: 1px solid var(--border-slate);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
         }
 
-        .brand {
-            font-weight: 700;
-            font-size: 0.94rem;
-            color: var(--accent-cyan);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .badge-py {
-            background: rgba(245, 158, 11, 0.16);
-            color: var(--accent-amber);
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-family: Consolas, monospace;
-            font-size: 0.8rem;
-        }
-
-        .hud {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            font-size: 0.9rem;
-        }
-
-        .sound-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-slate);
-            color: var(--text-main);
-            padding: 6px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.84rem;
-            transition: 0.2s;
-        }
-
-        .sound-btn:hover {
-            border-color: var(--accent-cyan);
-            color: var(--accent-cyan);
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 5px;
-            background: #080c17;
-        }
-
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-amber), var(--accent-green));
-            transition: width 0.35s ease;
-        }
-
-        /* Контент */
-        .content-box {
-            padding: 28px;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @media (max-width: 640px) {
-            .content-box { padding: 20px; }
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        h1 {
-            font-size: 1.65rem;
-            margin-bottom: 12px;
-            line-height: 1.3;
-        }
-
-        h2 {
-            font-size: 1.22rem;
-            margin-bottom: 14px;
-            line-height: 1.4;
-        }
-
-        p {
-            line-height: 1.6;
-            margin-bottom: 14px;
-            color: #e2e8f0;
-        }
-
-        /* Блок теорії */
-        .theory-card {
-            background: var(--bg-theory);
-            border-left: 4px solid var(--accent-cyan);
-            border-radius: 10px;
-            padding: 18px 22px;
-            margin-bottom: 22px;
-        }
-
-        .theory-label {
-            display: inline-block;
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--accent-cyan);
+        header h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             margin-bottom: 8px;
         }
 
-        .theory-card ul {
-            margin-left: 20px;
-            margin-top: 6px;
-            line-height: 1.55;
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
         }
 
-        .theory-card li {
-            margin-bottom: 5px;
+        /* Прогрес-бар */
+        .progress-wrapper {
+            margin-bottom: 24px;
         }
 
-        code.inline {
-            background: rgba(0, 0, 0, 0.35);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: Consolas, monospace;
-            color: #fde047;
-            font-size: 0.92em;
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            margin-bottom: 6px;
+            font-weight: 600;
         }
 
-        /* Редактор коду Python */
-        .code-panel {
-            background: var(--bg-editor);
-            border: 1px solid var(--border-slate);
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: var(--card-bg);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+        }
+
+        /* Картка симулятора */
+        .quest-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .quest-card.shake {
+            animation: shake 0.4s ease-in-out;
+            border-color: var(--accent-red);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .quest-card.pulse-success {
+            animation: pulseGreen 0.5s ease-in-out;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.015); }
+            100% { transform: scale(1); }
+        }
+
+        .mission-badge {
+            display: inline-block;
+            background: rgba(139, 92, 246, 0.15);
+            color: #c4b5fd;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .theory-hint {
+            background: rgba(6, 182, 212, 0.08);
+            border-left: 4px solid var(--accent-cyan);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #e0f2fe;
+        }
+
+        /* Вікно терміналу Python */
+        .terminal-window {
+            background: var(--terminal-bg);
+            border: 1px solid #374151;
             border-radius: 10px;
             margin-bottom: 20px;
             overflow: hidden;
         }
 
-        .code-panel-head {
-            background: #111827;
-            padding: 7px 14px;
-            border-bottom: 1px solid var(--border-slate);
-            font-family: Consolas, monospace;
+        .terminal-header {
+            background: #1f2937;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
             font-size: 0.8rem;
             color: var(--text-muted);
-            display: flex;
-            justify-content: space-between;
+            font-family: monospace;
         }
 
-        .code-lines {
-            padding: 14px 16px;
-            font-family: Consolas, 'Courier New', monospace;
-            font-size: 0.95rem;
-            line-height: 1.65;
-            color: #e2e8f0;
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+        }
+        .dot.red { background: #ef4444; }
+        .dot.yellow { background: #f59e0b; }
+        .dot.green { background: #10b981; }
+
+        .terminal-code {
+            padding: 16px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1rem;
+            color: #38bdf8;
+            line-height: 1.5;
+            white-space: pre-wrap;
         }
 
-        .code-line {
-            display: flex;
-            align-items: center;
+        .code-keyword { color: #c084fc; }
+        .code-string { color: #4ade80; }
+        .code-comment { color: #6b7280; }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-main);
+        }
+
+        /* Варіанти відповідей */
+        .options-list {
+            display: grid;
             gap: 12px;
         }
 
-        .line-num {
-            color: #475569;
-            user-select: none;
-            min-width: 18px;
-            text-align: right;
-        }
-
-        .bug-highlight {
-            background: rgba(239, 68, 68, 0.16);
-            border-left: 3px solid var(--accent-red);
-            padding-left: 6px;
-            border-radius: 4px;
-            width: 100%;
-        }
-
-        /* Поле редагування помилки */
-        .debug-editor-box {
-            background: rgba(9, 13, 22, 0.85);
-            border: 1px solid var(--accent-amber);
-            border-radius: 10px;
-            padding: 16px;
-            margin-bottom: 18px;
-        }
-
-        .debug-prompt {
-            display: block;
-            font-size: 0.9rem;
-            color: var(--accent-amber);
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .debug-controls {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .code-input {
-            flex: 1;
-            min-width: 240px;
-            background: #05080f;
-            border: 1px solid #475569;
-            color: #4ade80;
-            padding: 11px 14px;
-            border-radius: 8px;
-            font-family: Consolas, 'Courier New', monospace;
-            font-size: 1rem;
-        }
-
-        .code-input:focus {
-            outline: none;
-            border-color: var(--accent-cyan);
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-        }
-
-        /* Варіанти вибору (MCQ) */
-        .options-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 18px;
-        }
-
-        .opt-btn {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-slate);
+        .option-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
             color: var(--text-main);
-            padding: 13px 16px;
+            padding: 14px 18px;
             border-radius: 10px;
             text-align: left;
-            font-size: 0.97rem;
+            font-size: 1rem;
             cursor: pointer;
-            transition: 0.2s;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
-        .opt-btn:hover:not(:disabled) {
-            background: rgba(56, 189, 248, 0.1);
+        .option-btn:hover:not(:disabled) {
+            background: #283548;
             border-color: var(--accent-cyan);
             transform: translateX(4px);
         }
 
-        .opt-btn:disabled {
+        .option-btn:disabled {
             cursor: default;
+            opacity: 0.85;
         }
 
-        .opt-key {
-            min-width: 28px;
-            height: 28px;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.08);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: Consolas, monospace;
-            font-weight: 700;
-            color: var(--accent-cyan);
-        }
-
-        .opt-btn.correct {
-            background: rgba(34, 197, 94, 0.18);
+        .option-btn.correct-choice {
+            background: rgba(16, 185, 129, 0.2);
             border-color: var(--accent-green);
+            color: #6ee7b7;
         }
 
-        .opt-btn.correct .opt-key {
-            background: var(--accent-green);
-            color: #052e16;
-        }
-
-        .opt-btn.wrong {
-            background: rgba(239, 68, 68, 0.18);
+        .option-btn.wrong-choice {
+            background: rgba(239, 68, 68, 0.2);
             border-color: var(--accent-red);
+            color: #fca5a5;
         }
 
-        .opt-btn.wrong .opt-key {
-            background: var(--accent-red);
-            color: #fff;
-        }
-
-        /* Повідомлення зворотного зв'язку */
-        .feedback {
-            padding: 14px 16px;
+        /* Повідомлення фідбеку */
+        .feedback-box {
+            margin-top: 18px;
+            padding: 14px 18px;
             border-radius: 10px;
-            margin-bottom: 18px;
             font-size: 0.95rem;
             line-height: 1.5;
             display: none;
         }
 
-        .feedback.show {
+        .feedback-box.success {
             display: block;
-            animation: fadeIn 0.25s ease;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid var(--accent-green);
+            color: #a7f3d0;
         }
 
-        .feedback.ok {
-            background: rgba(34, 197, 94, 0.14);
-            border-left: 4px solid var(--accent-green);
-            color: #bbf7d0;
-        }
-
-        .feedback.err {
-            background: rgba(239, 68, 68, 0.14);
-            border-left: 4px solid var(--accent-red);
+        .feedback-box.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid var(--accent-red);
             color: #fecaca;
         }
 
-        /* Кнопки */
-        .actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #0284c7, #38bdf8);
-            color: #080c17;
-            font-weight: 700;
+        .btn-action {
+            margin-top: 18px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            color: #fff;
             border: none;
-            padding: 12px 24px;
-            border-radius: 10px;
-            font-size: 0.98rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
-        }
-
-        .btn-run {
-            background: var(--accent-green);
-            color: #052e16;
-            font-weight: 700;
-            border: none;
-            padding: 11px 22px;
+            padding: 12px 26px;
             border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
             cursor: pointer;
-            font-size: 0.95rem;
-            transition: 0.2s;
+            transition: opacity 0.2s, transform 0.1s;
+            display: none;
         }
 
-        .btn-run:hover:not(:disabled) {
-            filter: brightness(1.08);
+        .btn-action:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
         }
 
-        .btn-run:disabled {
-            opacity: 0.5;
-            cursor: default;
-        }
-
-        /* Результати */
-        .result-center {
+        /* Фінальний екран */
+        .result-screen {
             text-align: center;
+            display: none;
         }
 
-        .score-ring {
-            width: 150px;
-            height: 150px;
+        .grade-circle {
+            width: 130px;
+            height: 130px;
             border-radius: 50%;
-            border: 5px solid var(--accent-cyan);
+            margin: 20px auto;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
-            margin: 22px auto;
-            background: rgba(56, 189, 248, 0.08);
-            box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+            justify-content: center;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.05));
+            border: 3px solid var(--accent-green);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
         }
 
-        .score-val {
-            font-size: 2.9rem;
+        .grade-number {
+            font-size: 2.6rem;
             font-weight: 800;
-            line-height: 1;
+            color: var(--accent-green);
         }
 
-        .score-sub {
+        .grade-label {
             font-size: 0.85rem;
-            color: var(--accent-cyan);
-            margin-top: 6px;
+            color: var(--text-muted);
         }
 
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 12px;
-            margin: 22px 0;
+            margin: 20px 0;
         }
 
-        @media (max-width: 600px) {
-            .stats-grid { grid-template-columns: 1fr; }
-        }
-
-        .stat-box {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-slate);
+        .stat-item {
+            background: var(--terminal-bg);
             padding: 14px;
             border-radius: 10px;
+            border: 1px solid var(--border);
         }
 
-        .stat-box strong {
-            display: block;
+        .stat-val {
             font-size: 1.4rem;
+            font-weight: bold;
             margin-bottom: 4px;
         }
 
-        .stat-box span {
-            font-size: 0.82rem;
-            color: var(--text-muted);
+        /* Canvas для конфетті / частинок */
+        #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+        .sound-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            z-index: 10;
         }
     </style>
 </head>
 <body>
 
-<div class="shell">
-    <div class="topbar">
-        <div class="brand">
-            <span class="badge-py">Python 3</span>
-            <span>Квест-симулятор: Обробка списків та пошук помилок</span>
-        </div>
-        <div class="hud">
-            <span id="hud-step" style="color: var(--text-muted);">Етап: 0 / 10</span>
-            <span id="hud-score" style="color: var(--accent-green); font-weight: 600;">Бали: 0</span>
-            <button class="sound-btn" id="btn-sound">🔊 Звук: УВІМК</button>
-        </div>
-    </div>
-    <div class="progress-track">
-        <div class="progress-fill" id="progress-fill"></div>
-    </div>
+<canvas id="fx-canvas"></canvas>
+<button class="sound-toggle" id="sound-btn" onclick="toggleSound()">🔊 Звук: УВІМК</button>
 
-    <!-- СТАРТОВИЙ ЕКРАН -->
-    <div class="content-box" id="screen-start">
-        <h1>🐍 Практикум програміста: Списки (масиви) та налагодження коду</h1>
-        <p>У цьому симуляторі ти проаналізуєш дві реальні навчальні програми мовою <strong>Python</strong> (підрахунок середньої оцінки та аналіз результатів забігу), вивчиш методи обробки списків і навчишся знаходити та виправляти синтаксичні й логічні помилки.</p>
-        <div class="theory-card">
-            <span class="theory-label">🎯 Як проходить квест (10 етапів)</span>
-            <ul>
-                <li><strong>Крок 1 — Теорія:</strong> перед кожним завданням ти отримуєш коротке пояснення функцій і конструкцій Python.</li>
-                <li><strong>Крок 2 — Практика та Debug:</strong> ти або обираєш правильний варіант відповіді (варіанти перемішуються), або <strong>власноруч виправляєш рядок коду з помилкою</strong> у вбудованому редакторі!</li>
-                <li><strong>Оцінювання:</strong> за кожне правильно виконане завдання нараховується <strong>1 бал</strong> (максимум — <strong>10 балів</strong>).</li>
-            </ul>
+<div class="container">
+    <header>
+        <h1>🐍 Python Quest: Рядкові величини</h1>
+        <p>Симулятор програміста • 9 клас (Урок 21) • 12 місій 💻⚡</p>
+    </header>
+
+    <div class="progress-wrapper" id="progress-wrapper">
+        <div class="progress-info">
+            <span id="step-counter">Місія 1 з 12</span>
+            <span id="score-counter">Правильно: 0</span>
         </div>
-        <div class="actions">
-            <button class="btn-primary" id="btn-start">Розпочати квест 🚀</button>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill"></div>
         </div>
     </div>
 
-    <!-- ЕТАП КВЕСТУ -->
-    <div class="content-box hidden" id="screen-stage">
-        <!-- Фаза 1: Теорія -->
-        <div id="phase-theory">
-            <div class="theory-card">
-                <span class="theory-label">📘 Теоретичний блок <span id="th-index">1</span> / 10</span>
-                <h2 id="th-title"></h2>
-                <div id="th-content"></div>
+    <!-- Ігрове поле -->
+    <div class="quest-card" id="game-card">
+        <div class="mission-badge" id="mission-badge">Етап 1 • Основи рядків</div>
+        <div class="theory-hint" id="theory-hint"></div>
+        
+        <div class="terminal-window" id="terminal-box">
+            <div class="terminal-header">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                <span>main.py — Python 3.12</span>
             </div>
-            <div class="actions">
-                <button class="btn-primary" id="btn-to-task">Перейти до завдання ➔</button>
-            </div>
+            <div class="terminal-code" id="terminal-code"></div>
         </div>
 
-        <!-- Фаза 2: Практичне завдання / Редактор коду -->
-        <div id="phase-task" class="hidden">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <span style="font-size:0.85rem; color:var(--accent-amber); font-weight:700;" id="task-badge">ЗАВДАННЯ 1 / 10</span>
-                <button class="sound-btn" id="btn-back-theory" style="font-size:0.8rem;">📖 Повернутися до теорії</button>
-            </div>
+        <div class="question-text" id="question-text"></div>
+        <div class="options-list" id="options-list"></div>
 
-            <div class="code-panel">
-                <div class="code-panel-head">
-                    <span id="code-file">program_1.py</span>
-                    <span>Python IDLE</span>
-                </div>
-                <div class="code-lines" id="code-display"></div>
-            </div>
-
-            <h2 id="task-question"></h2>
-
-            <!-- Режим вибору варіанту -->
-            <div id="mcq-container" class="options-list hidden"></div>
-
-            <!-- Режим виправлення помилки у коді -->
-            <div id="debug-container" class="debug-editor-box hidden">
-                <label class="debug-prompt" id="debug-label" for="debug-input"></label>
-                <div class="debug-controls">
-                    <input type="text" id="debug-input" class="code-input" autocomplete="off" spellcheck="false">
-                    <button class="btn-run" id="btn-check-code">Запустити та перевірити ▶</button>
-                </div>
-            </div>
-
-            <div class="feedback" id="feedback-box"></div>
-
-            <div class="actions">
-                <button class="btn-primary hidden" id="btn-next">Наступний етап ➔</button>
-            </div>
-        </div>
+        <div class="feedback-box" id="feedback-box"></div>
+        <button class="btn-action" id="next-btn" onclick="nextQuestion()">Наступна місія ➔</button>
     </div>
 
-    <!-- ЕКРАН РЕЗУЛЬТАТІВ -->
-    <div class="content-box hidden" id="screen-result">
-        <div class="result-center">
-            <h1>🏆 Квест-симулятор завершено!</h1>
-            <p style="color: var(--text-muted);">Результати аналізу та виправлення програм на Python</p>
+    <!-- Екран результатів -->
+    <div class="quest-card result-screen" id="result-screen">
+        <h2>🏆 Симуляцію завершено!</h2>
+        <p style="color: var(--text-muted); margin-top: 6px;">Аналіз роботи виконано. Ось твої результати за 12-бальною шкалою:</p>
+        
+        <div class="grade-circle">
+            <span class="grade-number" id="final-grade">12</span>
+            <span class="grade-label">балів з 12</span>
+        </div>
 
-            <div class="score-ring">
-                <div class="score-val" id="final-grade">0</div>
-                <div class="score-sub">з 10 балів</div>
+        <div id="verdict-text" style="font-size: 1.2rem; font-weight: bold; margin-bottom: 12px;"></div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-val" style="color: var(--accent-green);" id="stat-correct">0</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Правильних</div>
             </div>
-
-            <div class="stats-grid">
-                <div class="stat-box">
-                    <strong id="stat-ok" style="color: var(--accent-green);">0</strong>
-                    <span>Правильних відповідей</span>
-                </div>
-                <div class="stat-box">
-                    <strong id="stat-err" style="color: var(--accent-red);">0</strong>
-                    <span>Помилок</span>
-                </div>
-                <div class="stat-box">
-                    <strong id="stat-pct" style="color: var(--accent-cyan);">0%</strong>
-                    <span>Успішність</span>
-                </div>
+            <div class="stat-item">
+                <div class="stat-val" style="color: var(--accent-red);" id="stat-wrong">0</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Помилок</div>
             </div>
-
-            <div class="theory-card" style="text-align: left;" id="final-verdict"></div>
-
-            <div class="actions" style="justify-content: center; margin-top: 20px;">
-                <button class="btn-primary" id="btn-restart">🔄 Пройти симулятор ще раз</button>
+            <div class="stat-item">
+                <div class="stat-val" style="color: var(--accent-cyan);" id="stat-accuracy">0%</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Точність</div>
             </div>
         </div>
+
+        <button class="btn-action" style="display: inline-block;" onclick="restartGame()">🔄 Пройти симулятор ще раз</button>
     </div>
 </div>
 
 <script>
-    // --- ЗВУКОВИЙ СИНТЕЗАТОР (Web Audio API) ---
-    class SoundFX {
-        constructor() {
-            this.enabled = true;
-            this.ctx = null;
-        }
-        init() {
-            if (!this.ctx) {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                this.ctx = new AudioCtx();
-            }
-            if (this.ctx.state === 'suspended') this.ctx.resume();
-        }
-        tone(freq, type, dur, delay = 0, vol = 0.13) {
-            if (!this.enabled) return;
-            this.init();
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-            gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(this.ctx.currentTime + delay);
-            osc.stop(this.ctx.currentTime + delay + dur);
-        }
-        click() { this.tone(620, 'sine', 0.06, 0, 0.1); }
-        ok() {
-            this.tone(523.25, 'sine', 0.12, 0, 0.14);
-            this.tone(659.25, 'sine', 0.12, 0.09, 0.14);
-            this.tone(783.99, 'triangle', 0.22, 0.18, 0.15);
-        }
-        err() {
-            this.tone(190, 'sawtooth', 0.18, 0, 0.12);
-            this.tone(145, 'sawtooth', 0.24, 0.14, 0.12);
-        }
-        win() {
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.22, i * 0.11, 0.14));
-        }
-    }
-    const sfx = new SoundFX();
-
-    // --- 10 ЕТАПІВ: ТЕОРІЯ + ПРАКТИКА / ВИПРАВЛЕННЯ ПОМИЛОК ---
-    const stagesData = [
+    // База з 12 запитань на основі презентації "Урок 21. Рядкові величини"
+    const questionsBank = [
         {
-            mode: 'mcq',
-            file: 'grades.py',
-            lines: [
-                { num: 1, text: "a = list(map(float, input('Уведіть оцінки > ').split()))" },
-                { num: 2, text: "s = sum(a) / len(a)" }
-            ],
-            theoryTitle: 'Зчитування списку чисел в один рядок',
-            theoryHTML: `<p>Коли користувач вводить кілька чисел через пробіл в одному рядку, для створення числового списку використовують ланцюжок функцій:</p>
-                         <ul>
-                            <li><code class="inline">input()</code> — зчитує введений рядок тексту;</li>
-                            <li><code class="inline">.split()</code> — розбиває рядок за пробілами на список окремих слів;</li>
-                            <li><code class="inline">map(float, ...)</code> — перетворює кожен елемент на дійсне число (<code class="inline">float</code>);</li>
-                            <li><code class="inline">list(...)</code> — перетворює результат на список <code class="inline">a</code>.</li>
-                         </ul>`,
-            question: 'Яку роль у першому рядку програми виконує метод .split()?',
+            badge: "Місія 1 • Поняття рядка",
+            theory: "📖 <b>Теорія:</b> Рядок у Python — це послідовність символів, узята в одинарні або подвійні лапки. Рядок без символів ('') називають порожнім.",
+            code: "s1 = ''\ns2 = ' '\nprint(s1 == s2)",
+            question: "Що виведе програма? Чи є рядок з пропуском ' ' порожнім рядком?",
             options: [
-                { text: 'Розбиває введений текстовий рядок за пробілами на окремі елементи', correct: true },
-                { text: 'Сортує всі оцінки у списку за зростанням', correct: false },
-                { text: 'Видаляє зі списку всі оцінки, менші за 7', correct: false },
-                { text: 'Обчислює суму введених чисел', correct: false }
+                { text: "False — рядок з пропуском містить 1 символ, тому не є порожнім", correct: true },
+                { text: "True — пропуск не вважається символом у Python", correct: false },
+                { text: "Помилку SyntaxError — пропуск не можна брати в лапки", correct: false },
+                { text: "None — порожні рядки не можна порівнювати", correct: false }
             ],
-            explanation: 'Метод .split() без аргументів розділяє рядок за пробілами, створюючи список рядків для подальшого перетворення через map(float, ...).'
+            explanation: "У Python пропуск (' ') — це повноцінний символ. Порожній рядок позначається як '' або \"\" без жодного символу всередині."
         },
         {
-            mode: 'mcq',
-            file: 'grades.py',
-            lines: [
-                { num: 1, text: "a = list(map(float, input('Уведіть оцінки > ').split()))" },
-                { num: 2, text: "s = sum(a) / len(a)" },
-                { num: 6, text: "print('Середня оцінка: ', s)" }
-            ],
-            theoryTitle: 'Обчислення суми, кількості та середнього значення елементів списку',
-            theoryHTML: `<p>У Python для роботи з числовими списками є зручні вбудовані функції:</p>
-                         <ul>
-                            <li><code class="inline">sum(a)</code> — повертає суму всіх елементів списку <code class="inline">a</code>;</li>
-                            <li><code class="inline">len(a)</code> — повертає довжину (кількість елементів) списку <code class="inline">a</code>.</li>
-                         </ul>
-                         <p>Щоб знайти середнє арифметичне всіх елементів, суму ділять на кількість: <code class="inline">s = sum(a) / len(a)</code>.</p>`,
-            question: 'Чому дорівнюватиме значення змінної s у рядку 2, якщо користувач введе оцінки: 8 10 6 8?',
+            badge: "Місія 2 • Регістр символів",
+            theory: "📖 <b>Теорія:</b> У мові програмування Python у рядках розрізняються малі та великі літери (чутливість до регістру).",
+            code: "a = 'кг'\nb = 'Кг'\nprint(a == b)",
+            question: "Який результат виконання цього фрагмента коду?",
             options: [
-                { text: '8.0', correct: true },
-                { text: '32.0', correct: false },
-                { text: '4', correct: false },
-                { text: '7.5', correct: false }
+                { text: "False (рядки вважаються різними)", correct: true },
+                { text: "True (літери однакові, регістр ігнорується)", correct: false },
+                { text: "кгКг (рядки автоматично об'єднаються)", correct: false },
+                { text: "TypeError (різні типи даних)", correct: false }
             ],
-            explanation: 'sum(a) = 8 + 10 + 6 + 8 = 32, len(a) = 4. У Python 3 оператор / завжди повертає дійсне число: 32 / 4 = 8.0.'
+            explanation: "Python розрізняє великі та малі літери: код символу 'к' відрізняється від коду 'К', тому 'кг' != 'Кг'."
         },
         {
-            mode: 'mcq',
-            file: 'grades.py',
-            lines: [
-                { num: 3, text: "k = 0" },
-                { num: 4, text: "for x in a:" },
-                { num: 5, text: "    if x > 7: k = k + 1" },
-                { num: 7, text: "print('Кількість оцінок, вищих за 7: ', k)" }
-            ],
-            theoryTitle: 'Підрахунок елементів списку за умовою (лічильник)',
-            theoryHTML: `<p>Щоб порахувати, скільки елементів списку задовольняють певну умову, використовують змінну-лічильник (наприклад, <code class="inline">k = 0</code>) та цикл <code class="inline">for x in a:</code>.</p>
-                         <p>На кожному кроці циклу змінна <code class="inline">x</code> набуває значення чергового елемента списку. Якщо умова істинна, лічильник збільшують на одиницю: <code class="inline">k = k + 1</code>.</p>`,
-            question: 'Скільки оцінок нарахує змінна k для списку a = [7.0, 9.0, 12.0, 5.0, 7.0, 8.0]?',
+            badge: "Місія 3 • Індексація з початку",
+            theory: "📖 <b>Теорія:</b> Кожен рядок можна розглядати як список символів. Нумерація символів (індекси) починається з 0.",
+            code: "x = 'кілобайт'\nprint(x[0] + x[2])",
+            question: "Який результат буде виведено на екран?",
             options: [
-                { text: '3 (оскільки умова x > 7 є строгою, числа 7.0 не враховуються)', correct: true },
-                { text: '5 (враховуються всі числа, більші або рівні 7)', correct: false },
-                { text: '6 (рахуються всі елементи списку)', correct: false },
-                { text: '2 (враховуються лише 9.0 та 8.0)', correct: false }
+                { text: "'кл'", correct: true },
+                { text: "'кі'", correct: false },
+                { text: "'іл'", correct: false },
+                { text: "'ко'", correct: false }
             ],
-            explanation: 'Умова x > 7 є строгою нерівністю: їй задовольняють лише 9.0, 12.0 та 8.0 (разом 3 елементи).'
+            explanation: "Індекс 0 — це перша літера 'к', індекс 1 — 'і', індекс 2 — 'л'. Їх об'єднання дає 'кл'."
         },
         {
-            mode: 'debug',
-            file: 'grades_bug.py',
-            lines: [
-                { num: 1, text: "a = list(map(float, input('Уведіть оцінки > ').split()))" },
-                { num: 2, text: "s = sum(a) / len(a)" },
-                { num: 3, text: "k = 0" },
-                { num: 4, text: "for x in a:" },
-                { num: 5, text: "    if x < 7: k = k + 1", bug: true },
-                { num: 6, text: "print('Кількість оцінок, вищих за 7: ', k)" }
-            ],
-            theoryTitle: 'Налагодження умовного оператора if у циклі',
-            theoryHTML: `<p>Логічна помилка в програмі виникає тоді, коли код запускається без повідомлень про збій, але видає неправильний результат через хибний знак порівняння чи формулу.</p>
-                         <p>Умова «оцінка вища за 7» записується строгою нерівністю <code class="inline">x > 7</code>.</p>`,
-            question: 'У рядку 5 допущено логічну помилку: програма рахує оцінки, нижчі за 7, замість вищих за 7. Виправ рядок 5:',
-            debugPrompt: 'Відредагуйте рядок 5 (зберігайте відступ або напишіть умову правильно):',
-            initialCode: '    if x < 7: k = k + 1',
-            validateCode: (val) => {
-                const norm = val.replace(/\s+/g, '');
-                return norm === 'ifx>7:k=k+1' || norm === 'ifx>7:k+=1';
-            },
-            fixedDisplay: '    if x > 7: k = k + 1',
-            correctSample: '    if x > 7: k = k + 1',
-            explanation: 'Знак < замінено на > (if x > 7: k = k + 1). Тепер програма рахує оцінки, вищі за 7.'
-        },
-        {
-            mode: 'mcq',
-            file: 'race.py',
-            lines: [
-                { num: 1, text: "a = list(map(float, input('Уведіть час учасників забігу > ').split()))" },
-                { num: 2, text: "minimum = min(a)" },
-                { num: 3, text: "maximum = max(a)" }
-            ],
-            theoryTitle: 'Пошук найменшого та найбільшого значень у списку',
-            theoryHTML: `<p>Для знаходження екстремальних значень у списку в Python не обов'язково писати цикл вручну — існують стандартні функції:</p>
-                         <ul>
-                            <li><code class="inline">min(a)</code> — знаходить найменший елемент списку <code class="inline">a</code>;</li>
-                            <li><code class="inline">max(a)</code> — знаходить найбільший елемент списку <code class="inline">a</code>.</li>
-                         </ul>
-                         <p><strong>Увага:</strong> не називайте власні змінні словами <code class="inline">min</code> чи <code class="inline">max</code>, щоб не перекрити вбудовані функції (тому в програмі використано <code class="inline">minimum</code> та <code class="inline">maximum</code>).</p>`,
-            question: 'Учасники забігу показали такий час (у секундах): 12.4 11.8 13.1 11.8 12.0. Чому дорівнюватиме змінна minimum?',
+            badge: "Місія 4 • Від'ємні індекси",
+            theory: "📖 <b>Теорія:</b> Для рядків можна використовувати від'ємні цілі індекси: x[-1] — останній символ, x[-2] — передостанній.",
+            code: "x = 'кілобайт'\nprint(x[-2])",
+            question: "Який символ поверне звернення x[-2]?",
             options: [
-                { text: '11.8', correct: true },
-                { text: '13.1', correct: false },
-                { text: '2', correct: false },
-                { text: '12.22', correct: false }
+                { text: "'й'", correct: true },
+                { text: "'т'", correct: false },
+                { text: "'а'", correct: false },
+                { text: "'і'", correct: false }
             ],
-            explanation: 'Функція min(a) повертає найменше число зі списку — 11.8.'
+            explanation: "x[-1] — це 'т' (перший з кінця), а x[-2] — це 'й' (другий символ з кінця рядка)."
         },
         {
-            mode: 'mcq',
-            file: 'race.py',
-            lines: [
-                { num: 1, text: "a = list(map(float, input('Уведіть час учасників забігу > ').split()))" },
-                { num: 2, text: "minimum = min(a)" },
-                { num: 3, text: "maximum = max(a)" },
-                { num: 4, text: "x = a.count(maximum)", bug: true },
-                { num: 7, text: "print('Кількість спортсменів з найкращим результатом: ', x)" }
-            ],
-            theoryTitle: 'Логічний аналіз предметної області задачі',
-            theoryHTML: `<p>Під час аналізу результатів спортивних змагань важливо враховувати фізичний зміст величин:</p>
-                         <ul>
-                            <li>у бігу, плаванні чи велогонках <strong>найкращим</strong> результатом є <strong>найменший час</strong> (<code class="inline">minimum</code>);</li>
-                            <li><strong>найбільший час</strong> (<code class="inline">maximum</code>) означає, що спортсмен фінішував останнім (найгірший результат).</li>
-                         </ul>`,
-            question: 'Яку логічну помилку допущено у другій програмі при визначенні кількості спортсменів із найкращим результатом?',
+            badge: "Місія 5 • Екранування символів",
+            theory: "📖 <b>Теорія:</b> Якщо всередині рядка в одинарних лапках потрібно використати апостроф або лапки, перед ними ставлять символ екранування '\\'.",
+            code: "# Потрібно записати: Моє ім'я Дем'ян\nx = ???",
+            question: "Як правильно записати цей рядок в одинарних лапках без помилки?",
             options: [
-                { text: 'У методі count() передано maximum (найгірший час) замість minimum (найкращого часу)', correct: true },
-                { text: 'Для зчитування часу потрібно використовувати функцію int замість float', correct: false },
-                { text: 'Функція min(a) у Python повертає найбільше число замість найменшого', correct: false },
-                { text: 'Метод count() працює лише з текстовими рядками, а не зі списками чисел', correct: false }
+                { text: "x = 'Моє ім\\'я Дем\\'ян'", correct: true },
+                { text: "x = 'Моє ім'я Дем'ян'", correct: false },
+                { text: "x = 'Моє ім/я Дем/ян'", correct: false },
+                { text: "x = 'Моє ім\"я Дем\"ян'", correct: false }
             ],
-            explanation: 'У забігу найкращий результат — це найменший витрачений час (minimum), тому потрібно рахувати входження minimum, а не maximum.'
+            explanation: "Зворотний слеш (\\') підказує інтерпретатору Python, що апостроф є частиною тексту, а не кінцем рядка."
         },
         {
-            mode: 'debug',
-            file: 'race_logic_bug.py',
-            lines: [
-                { num: 1, text: "a = list(map(float, input('Уведіть час учасників забігу > ').split()))" },
-                { num: 2, text: "minimum = min(a)" },
-                { num: 3, text: "maximum = max(a)" },
-                { num: 4, text: "x = a.count(maximum)", bug: true },
-                { num: 5, text: "print('Кількість спортсменів з найкращим результатом: ', x)" }
-            ],
-            theoryTitle: 'Метод списку .count(значення)',
-            theoryHTML: `<p>Метод <code class="inline">a.count(val)</code> підраховує, скільки разів елемент <code class="inline">val</code> зустрічається у списку <code class="inline">a</code>, без необхідності писати цикл <code class="inline">for</code>.</p>
-                         <p>Щоб знайти кількість переможців забігу (які показали найменший час <code class="inline">minimum</code>), потрібно викликати <code class="inline">a.count(minimum)</code>.</p>`,
-            question: 'Виправ логічну помилку в рядку 4 так, щоб змінна x зберігала кількість спортсменів із найкращим (найменшим) часом:',
-            debugPrompt: 'Відредагуйте рядок 4:',
-            initialCode: 'x = a.count(maximum)',
-            validateCode: (val) => {
-                const norm = val.replace(/\s+/g, '');
-                return norm === 'x=a.count(minimum)';
-            },
-            fixedDisplay: 'x = a.count(minimum)',
-            correctSample: 'x = a.count(minimum)',
-            explanation: 'Чудово! Тепер x = a.count(minimum) підраховує саме тих спортсменів, які показали найменший час.'
-        },
-        {
-            mode: 'debug',
-            file: 'race_cyrillic_bug.py',
-            lines: [
-                { num: 2, text: "minimum = min(a)" },
-                { num: 3, text: "maximum = max(a)" },
-                { num: 4, text: "х = a.count(minimum)  # Увага на розкладку клавіатури!", bug: true },
-                { num: 5, text: "print('Кількість спортсменів з найкращим результатом: ', x)" }
-            ],
-            theoryTitle: 'Підступна помилка: кирилиця замість латиниці в іменах змінних',
-            theoryHTML: `<p>Одна з найпоширеніших помилок початківців — випадкове введення української літери <code class="inline">х</code> (кирилиця, код U+0445) замість англійської <code class="inline">x</code> (латиниця, код U+0078), а також літер <code class="inline">а</code>, <code class="inline">о</code>, <code class="inline">с</code>, <code class="inline">і</code>.</p>
-                         <p>Візуально вони виглядають однаково, але для інтерпретатора Python <code class="inline">х</code> (кир.) та <code class="inline">x</code> (лат.) — це <strong>дві різні змінні</strong>! Якщо оголосити кириличну <code class="inline">х</code>, а в <code class="inline">print()</code> звернутися до латинської <code class="inline">x</code>, виникне помилка <code class="inline">NameError: name 'x' is not defined</code>.</p>`,
-            question: 'У наданому тобою коді змінну х у рядку 4 було набрано кирилицею! Виправ рядок 4, замінивши кириличну «х» на латинську «x»:',
-            debugPrompt: 'Видаліть кириличну «х» та введіть латинську «x»:',
-            initialCode: 'х = a.count(minimum)',
-            validateCode: (val) => {
-                // Перевірка на відсутність кирилиці та точний збіг з латинським x
-                if (/[а-яА-ЯіІїЇєЄґҐ]/.test(val)) return false;
-                const norm = val.replace(/\s+/g, '');
-                return norm === 'x=a.count(minimum)';
-            },
-            fixedDisplay: 'x = a.count(minimum)',
-            correctSample: 'x = a.count(minimum)',
-            explanation: 'Виправлено! Кириличну літеру «х» замінено на латинську «x». Тепер помилка NameError не виникне.'
-        },
-        {
-            mode: 'debug',
-            file: 'grades_syntax_bug.py',
-            lines: [
-                { num: 1, text: "a = list(map(float, input('Уведіть оцінки > ').split()))" },
-                { num: 2, text: "s = sum(a) / len(a)" },
-                { num: 3, text: "k = 0" },
-                { num: 4, text: "for x in a", bug: true },
-                { num: 5, text: "    if x > 7: k = k + 1" }
-            ],
-            theoryTitle: 'Синтаксис заголовка циклу for у Python',
-            theoryHTML: `<p>У мові Python заголовки складених інструкцій (<code class="inline">for</code>, <code class="inline">while</code>, <code class="inline">if</code>, <code class="inline">def</code>) обов'язково закінчуються <strong>двокрапкою <code class="inline">:</code></strong>, після якої наступний блок команд записується з відступом у 4 пробіли.</p>
-                         <p>Пропуск двокрапки призводить до синтаксичної помилки <code class="inline">SyntaxError: expected ':'</code>.</p>`,
-            question: 'У рядку 4 допущено синтаксичну помилку, через яку програма не запускається. Виправ заголовок циклу в рядку 4:',
-            debugPrompt: 'Відредагуйте рядок 4:',
-            initialCode: 'for x in a',
-            validateCode: (val) => {
-                if (/[а-яА-ЯіІїЇєЄґҐ]/.test(val)) return false;
-                const norm = val.trim().replace(/\s+/g, ' ');
-                return norm === 'for x in a:';
-            },
-            fixedDisplay: 'for x in a:',
-            correctSample: 'for x in a:',
-            explanation: 'Додано обов’язкову двокрапку в кінці заголовка циклу: for x in a:.'
-        },
-        {
-            mode: 'mcq',
-            file: 'edge_case.py',
-            lines: [
-                { num: 1, text: "a = list(map(float, input('Уведіть оцінки > ').split()))" },
-                { num: 2, text: "s = sum(a) / len(a)", bug: true }
-            ],
-            theoryTitle: 'Захист програми від виняткових ситуацій (порожній список)',
-            theoryHTML: `<p>Під час тестування програм важливо перевіряти граничні випадки. Якщо користувач випадково натисне <code class="inline">Enter</code>, не ввівши жодної оцінки, метод <code class="inline">.split()</code> поверне порожній список <code class="inline">a = []</code>.</p>
-                         <p>Тоді довжина списку <code class="inline">len(a)</code> дорівнюватиме <code class="inline">0</code>, і при виконанні рядка <code class="inline">s = sum(a) / len(a)</code> відбудеться ділення на нуль.</p>`,
-            question: 'Який тип винятку (помилки виконання) виникне у рядку 2, якщо користувач натисне Enter, не ввівши жодного числа?',
+            badge: "Місія 6 • Незмінність рядків",
+            theory: "📖 <b>Теорія:</b> У мові Python рядки є незмінним типом даних — окремий символ рядка не можна змінити командою присвоювання.",
+            code: "x = 'кіт'\nx[0] = 'к'\nprint(x)",
+            question: "Що станеться під час запуску цього коду?",
             options: [
-                { text: 'ZeroDivisionError (ділення на нуль, оскільки len(a) == 0)', correct: true },
-                { text: 'SyntaxError (помилка в записі команди)', correct: false },
-                { text: 'IndexError (вихід за межі списку)', correct: false },
-                { text: 'Програма без помилок виведе 0.0', correct: false }
+                { text: "Виникне помилка TypeError (символи рядка не можна змінювати)", correct: true },
+                { text: "Виведе рядок 'кіт'", correct: false },
+                { text: "Виведе рядок 'к'", correct: false },
+                { text: "Змінна x стане списком ['к', 'і', 'т']", correct: false }
             ],
-            explanation: 'Коли список a порожній, len(a) дорівнює 0, тому обчислення sum(a) / len(a) викликає виняток ZeroDivisionError.'
+            explanation: "У Python рядки незмінні (immutable). Спроба виконати x[0] = '...' завжди викликає помилку TypeError."
+        },
+        {
+            badge: "Місія 7 • Конкатенація та дублювання",
+            theory: "📖 <b>Теорія:</b> Операція '+' об'єднує рядки в один, а операція '*' дублює рядок задану кількість разів.",
+            code: "a = '9-А'\nb = ' клас'\nprint(a * 2 + b)",
+            question: "Що з'явиться у вікні виконання проєкту?",
+            options: [
+                { text: "'9-А9-А клас'", correct: true },
+                { text: "'9-А клас9-А клас'", correct: false },
+                { text: "'18-АА клас'", correct: false },
+                { text: "Помилка: не можна множити текст на число", correct: false }
+            ],
+            explanation: "Спочатку виконується множення a * 2 ('9-А9-А'), а потім додавання рядка b (' клас')."
+        },
+        {
+            badge: "Місія 8 • Зрізи рядків (Slices)",
+            theory: "📖 <b>Теорія:</b> Операція b = a[i:j] виокремлює частину рядка від індексу i до j-1 (символ з номером j у зріз НЕ входить).",
+            code: "a = 'інформатика'\nb = a[2:6]\nprint(b)",
+            question: "Який підрядок отримає змінна b?",
+            options: [
+                { text: "'форм'", correct: true },
+                { text: "'форма'", correct: false },
+                { text: "'нфор'", correct: false },
+                { text: "'нформ'", correct: false }
+            ],
+            explanation: "Індекси: 0-'і', 1-'н', 2-'ф', 3-'о', 4-'р', 5-'м', 6-'а' (не входить). Отже, a[2:6] дає 'форм'."
+        },
+        {
+            badge: "Місія 9 • Зрізи з кроком та реверс",
+            theory: "📖 <b>Теорія:</b> У зрізі a[i:j:step] параметр step задає крок. Якщо step = -1, символи беруться у зворотному порядку.",
+            code: "a = 'інформатика'\nprint(a[::-1])",
+            question: "Який результат поверне вираз a[::-1]?",
+            options: [
+                { text: "'акитамрофні' (рядок у зворотному порядку)", correct: true },
+                { text: "'а' (лише останній символ)", correct: false },
+                { text: "'інформатик' (рядок без останньої літери)", correct: false },
+                { text: "'іфраиа' (символи через один)", correct: false }
+            ],
+            explanation: "Зріз [::-1] проходить по всьому рядку з кроком -1, тобто розвертає рядок задом наперед."
+        },
+        {
+            badge: "Місія 10 • Порівняння рядків",
+            theory: "📖 <b>Теорія:</b> Під час порівняння операціями < або > порівнюються коди символів у таблиці Unicode зліва направо до першої відмінності.",
+            code: "print('марка' < 'маска')",
+            question: "Яке логічне значення виведе програма і чому?",
+            options: [
+                { text: "True, бо перші дві літери однакові, а код 'р' менший за код 'с'", correct: true },
+                { text: "False, бо довжина обох слів однакова (по 5 символів)", correct: false },
+                { text: "True, бо слово 'марка' частіше використовується", correct: false },
+                { text: "False, бо код 'р' більший за код 'с'", correct: false }
+            ],
+            explanation: "Літери 'м' і 'а' збігаються. На третій позиції в алфавіті та таблиці Unicode 'р' стоїть раніше за 'с', тому 'марка' < 'маска' є True."
+        },
+        {
+            badge: "Місія 11 • Пошук підрядка (оператор in)",
+            theory: "📖 <b>Теорія:</b> Оператор in перевіряє, чи входить певний символ або послідовність символів до складу рядка (повертає True або False).",
+            code: "a = 'Інформатика'\nprint('форм' in a, 'та' in a)",
+            question: "Що виведе команда print?",
+            options: [
+                { text: "True False", correct: true },
+                { text: "True True", correct: false },
+                { text: "False True", correct: false },
+                { text: "False False", correct: false }
+            ],
+            explanation: "Послідовність 'форм' є в слові 'Інформатика' (True), а послідовності 'та' підряд немає — там є 'ти' і 'ка' (False)."
+        },
+        {
+            badge: "Місія 12 • Перебір символів у циклі",
+            theory: "📖 <b>Теорія:</b> Цикл for k in a послідовно перебирає кожен символ рядка a, що дозволяє підраховувати потрібні символи.",
+            code: "a = 'програмування'\nn = 0\nfor k in a:\n    if k == 'а': n = n + 1\nprint(n)",
+            question: "Яке число виведе програма після завершення циклу?",
+            options: [
+                { text: "2", correct: true },
+                { text: "1", correct: false },
+                { text: "3", correct: false },
+                { text: "13", correct: false }
+            ],
+            explanation: "У слові 'програмування' літера 'а' зустрічається двічі (прогр[а]мув[а]ння), тому лічильник n дорівнюватиме 2."
         }
     ];
 
-    // --- СТАН СИМУЛЯТОРА ---
+    // Стан гри
     let currentIdx = 0;
     let score = 0;
+    let wrongCount = 0;
+    let soundEnabled = true;
+    let shuffledQuestions = [];
 
-    // --- DOM ЕЛЕМЕНТИ ---
-    const screenStart = document.getElementById('screen-start');
-    const screenStage = document.getElementById('screen-stage');
-    const screenResult = document.getElementById('screen-result');
+    // Звуковий синтезатор (Web Audio API)
+    let audioCtx = null;
+    function getAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx;
+    }
 
-    const phaseTheory = document.getElementById('phase-theory');
-    const phaseTask = document.getElementById('phase-task');
+    function playTone(freqs, type = 'sine', duration = 0.15, stepDelay = 0.08, vol = 0.12) {
+        if (!soundEnabled) return;
+        try {
+            const ctx = getAudio();
+            const now = ctx.currentTime;
+            freqs.forEach((f, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(f, now + i * stepDelay);
+                gain.gain.setValueAtTime(vol, now + i * stepDelay);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * stepDelay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + i * stepDelay);
+                osc.stop(now + i * stepDelay + duration);
+            });
+        } catch (e) {}
+    }
 
-    const hudStep = document.getElementById('hud-step');
-    const hudScore = document.getElementById('hud-score');
-    const progressFill = document.getElementById('progress-fill');
+    function sfxClick() { playTone([480], 'sine', 0.06, 0, 0.08); }
+    function sfxSuccess() { playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.22, 0.07, 0.14); }
+    function sfxError() { playTone([180, 130], 'sawtooth', 0.25, 0.1, 0.14); }
+    function sfxVictory() { playTone([523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98], 'triangle', 0.45, 0.1, 0.16); }
 
-    const codeFile = document.getElementById('code-file');
-    const codeDisplay = document.getElementById('code-display');
-    const taskQuestion = document.getElementById('task-question');
-    const mcqContainer = document.getElementById('mcq-container');
-    const debugContainer = document.getElementById('debug-container');
-    const debugInput = document.getElementById('debug-input');
-    const btnCheckCode = document.getElementById('btn-check-code');
-    const feedbackBox = document.getElementById('feedback-box');
-    const btnNext = document.getElementById('btn-next');
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 Звук: УВІМК' : '🔇 Звук: ВИМК';
+        if (soundEnabled) sfxClick();
+    }
 
+    // Алгоритм перемішування Фішера — Єйтса
     function shuffle(arr) {
         const copy = [...arr];
         for (let i = copy.length - 1; i > 0; i--) {
@@ -920,210 +663,216 @@
         return copy;
     }
 
-    document.getElementById('btn-sound').addEventListener('click', (e) => {
-        sfx.enabled = !sfx.enabled;
-        e.target.textContent = sfx.enabled ? '🔊 Звук: УВІМК' : '🔇 Звук: ВИМК';
-        if (sfx.enabled) sfx.click();
-    });
+    // Візуальні спецефекти (частинки / конфетті на Canvas)
+    const canvas = document.getElementById('fx-canvas');
+    const ctx2d = canvas.getContext('2d');
+    let particles = [];
 
-    document.getElementById('btn-start').addEventListener('click', startQuest);
-    document.getElementById('btn-restart').addEventListener('click', startQuest);
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-    function startQuest() {
-        sfx.click();
+    function spawnParticles(x, y, colors, count = 35) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 2 + Math.random() * 6;
+            particles.push({
+                x: x,
+                y: y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 2,
+                size: 4 + Math.random() * 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                alpha: 1,
+                decay: 0.015 + Math.random() * 0.02
+            });
+        }
+    }
+
+    function updateParticles() {
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.15; // гравітація
+            p.alpha -= p.decay;
+            if (p.alpha <= 0) {
+                particles.splice(i, 1);
+            } else {
+                ctx2d.globalAlpha = p.alpha;
+                ctx2d.fillStyle = p.color;
+                ctx2d.beginPath();
+                ctx2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx2d.fill();
+            }
+        }
+        ctx2d.globalAlpha = 1;
+        requestAnimationFrame(updateParticles);
+    }
+    updateParticles();
+
+    // Ініціалізація гри
+    function initGame() {
         currentIdx = 0;
         score = 0;
-        hudScore.textContent = 'Бали: 0';
+        wrongCount = 0;
+        // Зберігаємо послідовність тем від простого до складного, але перемішуємо відповіді в кожному питанні
+        shuffledQuestions = questionsBank.map(q => ({
+            ...q,
+            options: shuffle(q.options)
+        }));
 
-        screenStart.classList.add('hidden');
-        screenResult.classList.add('hidden');
-        screenStage.classList.remove('hidden');
-
-        loadStage();
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('game-card').style.display = 'block';
+        document.getElementById('progress-wrapper').style.display = 'block';
+        renderQuestion();
     }
 
-    function loadStage() {
-        const st = stagesData[currentIdx];
-        const total = stagesData.length;
+    function renderQuestion() {
+        const q = shuffledQuestions[currentIdx];
+        const card = document.getElementById('game-card');
+        card.classList.remove('shake', 'pulse-success');
 
-        hudStep.textContent = `Етап: ${currentIdx + 1} / ${total}`;
-        progressFill.style.width = `${(currentIdx / total) * 100}%`;
+        document.getElementById('step-counter').textContent = `Місія ${currentIdx + 1} з ${shuffledQuestions.length}`;
+        document.getElementById('score-counter').textContent = `Правильно: ${score}`;
+        document.getElementById('progress-fill').style.width = `${(currentIdx / shuffledQuestions.length) * 100}%`;
 
-        phaseTheory.classList.remove('hidden');
-        phaseTask.classList.add('hidden');
-        feedbackBox.className = 'feedback';
-        feedbackBox.textContent = '';
-        btnNext.classList.add('hidden');
+        document.getElementById('mission-badge').textContent = q.badge;
+        document.getElementById('theory-hint').innerHTML = q.theory;
+        document.getElementById('terminal-code').textContent = q.code;
+        document.getElementById('question-text').textContent = q.question;
 
-        document.getElementById('th-index').textContent = currentIdx + 1;
-        document.getElementById('th-title').textContent = st.theoryTitle;
-        document.getElementById('th-content').innerHTML = st.theoryHTML;
+        const optionsList = document.getElementById('options-list');
+        optionsList.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D'];
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<strong style="color: var(--accent-cyan);">${letters[idx]})</strong> <span>${opt.text}</span>`;
+            btn.onclick = (e) => handleAnswer(btn, opt.correct, q.explanation, e);
+            optionsList.appendChild(btn);
+        });
+
+        const fb = document.getElementById('feedback-box');
+        fb.style.display = 'none';
+        fb.className = 'feedback-box';
+        document.getElementById('next-btn').style.display = 'none';
     }
 
-    document.getElementById('btn-to-task').addEventListener('click', () => {
-        sfx.click();
-        phaseTheory.classList.add('hidden');
-        phaseTask.classList.remove('hidden');
-        renderTask();
-    });
+    function handleAnswer(selectedBtn, isCorrect, explanation, event) {
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
 
-    document.getElementById('btn-back-theory').addEventListener('click', () => {
-        sfx.click();
-        phaseTask.classList.add('hidden');
-        phaseTheory.classList.remove('hidden');
-    });
+        const card = document.getElementById('game-card');
+        const fb = document.getElementById('feedback-box');
+        const nextBtn = document.getElementById('next-btn');
 
-    function escapeHTML(str) {
-        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function renderCodeLines(lines, fixedLineText = null) {
-        codeDisplay.innerHTML = lines.map(l => {
-            const isBug = l.bug && !fixedLineText;
-            const textToShow = (l.bug && fixedLineText) ? fixedLineText : l.text;
-            const styleClass = isBug ? 'bug-highlight' : (l.bug && fixedLineText ? 'style="color:#4ade80;font-weight:bold;"' : '');
-            return `<div class="code-line">
-                        <span class="line-num">${l.num}</span>
-                        <span class="${isBug ? 'bug-highlight' : ''}" ${l.bug && fixedLineText ? 'style="color:#4ade80;font-weight:bold;"' : ''}>${escapeHTML(textToShow)}</span>
-                    </div>`;
-        }).join('');
-    }
-
-    function renderTask() {
-        const st = stagesData[currentIdx];
-        const modeLabel = st.mode === 'debug' ? 'НАЛАГОДЖЕННЯ КОДУ (DEBUG)' : 'ТЕСТОВЕ ЗАВДАННЯ';
-        document.getElementById('task-badge').textContent = `${modeLabel} — ${currentIdx + 1} / ${stagesData.length}`;
-
-        codeFile.textContent = st.file;
-        renderCodeLines(st.lines);
-        taskQuestion.textContent = st.question;
-
-        mcqContainer.innerHTML = '';
-        mcqContainer.classList.add('hidden');
-        debugContainer.classList.add('hidden');
-
-        if (st.mode === 'mcq') {
-            mcqContainer.classList.remove('hidden');
-            const mixed = shuffle(st.options);
-            const keys = ['A', 'B', 'C', 'D'];
-            mixed.forEach((opt, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'opt-btn';
-                btn.innerHTML = `<span class="opt-key">${keys[idx]}</span><span>${opt.text}</span>`;
-                btn.addEventListener('click', () => checkMcq(btn, opt.correct, mixed, st.explanation));
-                mcqContainer.appendChild(btn);
-            });
-        } else if (st.mode === 'debug') {
-            debugContainer.classList.remove('hidden');
-            document.getElementById('debug-label').textContent = st.debugPrompt;
-            debugInput.value = st.initialCode;
-            debugInput.disabled = false;
-            btnCheckCode.disabled = false;
-            setTimeout(() => debugInput.focus(), 80);
-        }
-    }
-
-    function checkMcq(btn, isCorrect, mixed, explanation) {
-        const all = mcqContainer.querySelectorAll('.opt-btn');
-        all.forEach(b => b.disabled = true);
+        const rect = selectedBtn.getBoundingClientRect();
+        const clickX = rect.left + rect.width / 2;
+        const clickY = rect.top + rect.height / 2;
 
         if (isCorrect) {
-            sfx.ok();
-            btn.classList.add('correct');
             score++;
-            hudScore.textContent = `Бали: ${score}`;
-            showFeedback(true, `✅ Правильно! (+1 бал) ${explanation}`);
+            selectedBtn.classList.add('correct-choice');
+            card.classList.add('pulse-success');
+            sfxSuccess();
+            spawnParticles(clickX, clickY, ['#10b981', '#06b6d4', '#34d399', '#fbbf24'], 40);
+
+            fb.innerHTML = `✅ <b>Чудово! Код виконано без помилок!</b><br>${explanation}`;
+            fb.className = 'feedback-box success';
         } else {
-            sfx.err();
-            btn.classList.add('wrong');
-            all.forEach((b, i) => { if (mixed[i].correct) b.classList.add('correct'); });
-            showFeedback(false, `❌ Помилка! (0 балів) ${explanation}`);
+            wrongCount++;
+            selectedBtn.classList.add('wrong-choice');
+            card.classList.add('shake');
+            sfxError();
+            spawnParticles(clickX, clickY, ['#ef4444', '#f87171', '#b91c1c'], 25);
+
+            // Підсвітити правильний варіант
+            const q = shuffledQuestions[currentIdx];
+            allBtns.forEach((btn, i) => {
+                if (q.options[i].correct) {
+                    btn.classList.add('correct-choice');
+                }
+            });
+
+            fb.innerHTML = `❌ <b>Помилка компіляції!</b><br>${explanation}`;
+            fb.className = 'feedback-box error';
         }
-        revealNext();
+
+        document.getElementById('score-counter').textContent = `Правильно: ${score}`;
+        nextBtn.textContent = (currentIdx === shuffledQuestions.length - 1) ? 'Завершити та отримати оцінку 🏆' : 'Наступна місія ➔';
+        nextBtn.style.display = 'inline-block';
     }
 
-    btnCheckCode.addEventListener('click', checkDebugCode);
-    debugInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !btnCheckCode.disabled) checkDebugCode();
-    });
-
-    function checkDebugCode() {
-        const st = stagesData[currentIdx];
-        const userCode = debugInput.value;
-        if (!userCode.trim()) return;
-
-        debugInput.disabled = true;
-        btnCheckCode.disabled = true;
-
-        if (st.validateCode(userCode)) {
-            sfx.ok();
-            score++;
-            hudScore.textContent = `Бали: ${score}`;
-            renderCodeLines(st.lines, st.fixedDisplay);
-            showFeedback(true, `✅ Код успішно виправлено та виконано! (+1 бал) ${st.explanation}`);
-        } else {
-            sfx.err();
-            renderCodeLines(st.lines, st.fixedDisplay);
-            showFeedback(false, `❌ Помилка в коді залишилася! Правильний рядок: ${st.correctSample}. ${st.explanation}`);
-        }
-        revealNext();
-    }
-
-    function showFeedback(isOk, text) {
-        feedbackBox.textContent = text;
-        feedbackBox.className = `feedback show ${isOk ? 'ok' : 'err'}`;
-    }
-
-    function revealNext() {
-        btnNext.textContent = (currentIdx === stagesData.length - 1)
-            ? 'Завершити квест та отримати оцінку 🏁'
-            : 'Наступний етап ➔';
-        btnNext.classList.remove('hidden');
-    }
-
-    btnNext.addEventListener('click', () => {
-        sfx.click();
+    function nextQuestion() {
+        sfxClick();
         currentIdx++;
-        if (currentIdx < stagesData.length) {
-            loadStage();
+        if (currentIdx < shuffledQuestions.length) {
+            renderQuestion();
         } else {
-            finishQuest();
-        }
-    });
-
-    function finishQuest() {
-        sfx.win();
-        const total = stagesData.length;
-        const wrong = total - score;
-        const pct = Math.round((score / total) * 100);
-
-        progressFill.style.width = '100%';
-        hudStep.textContent = 'Завершено';
-
-        screenStage.classList.add('hidden');
-        screenResult.classList.remove('hidden');
-
-        document.getElementById('final-grade').textContent = score;
-        document.getElementById('stat-ok').textContent = score;
-        document.getElementById('stat-err').textContent = wrong;
-        document.getElementById('stat-pct').textContent = `${pct}%`;
-
-        const verdict = document.getElementById('final-verdict');
-        if (score >= 9) {
-            verdict.innerHTML = `<span class="theory-label">🏆 Відмінний результат</span>
-                                 <p>Ти чудово розбираєшся в обробці одновимірних масивів (списків) у Python, умієш застосовувати функції sum(), len(), min(), max(), count() та безпомилково виправляєш як логічні, так і синтаксичні помилки в коді.</p>`;
-        } else if (score >= 7) {
-            verdict.innerHTML = `<span class="theory-label">👍 Добра підготовка</span>
-                                 <p>Ти впевнено володієш базовими прийомами роботи зі списками у Python. Зверни увагу на уважність при перевірці розкладки клавіатури (кирилиця/латиниця) та умов пошуку.</p>`;
-        } else if (score >= 4) {
-            verdict.innerHTML = `<span class="theory-label">⚠️ Базовий рівень</span>
-                                 <p>Основні функції засвоєно, але варто ще раз повторити роботу циклів з лічильником та методи пошуку екстремумів у списку.</p>`;
-        } else {
-            verdict.innerHTML = `<span class="theory-label">📘 Потрібне повторення</span>
-                                 <p>Рекомендуємо уважно перечитати теоретичні блоки перед кожним етапом і пройти тренажер налагодження коду ще раз.</p>`;
+            showResults();
         }
     }
+
+    function showResults() {
+        document.getElementById('progress-fill').style.width = '100%';
+        document.getElementById('game-card').style.display = 'none';
+        document.getElementById('progress-wrapper').style.display = 'none';
+        
+        const resScreen = document.getElementById('result-screen');
+        resScreen.style.display = 'block';
+
+        // Оскільки 12 питань, кожна правильна відповідь = 1 бал за 12-бальною шкалою
+        const grade = score;
+        const accuracy = Math.round((score / shuffledQuestions.length) * 100);
+
+        document.getElementById('final-grade').textContent = grade;
+        document.getElementById('stat-correct').textContent = score;
+        document.getElementById('stat-wrong').textContent = wrongCount;
+        document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+
+        const verdictEl = document.getElementById('verdict-text');
+        const circleEl = document.querySelector('.grade-circle');
+
+        if (grade >= 10) {
+            verdictEl.innerHTML = "👑 Блискуче! Ти справжній Python-гуру рядкових величин!";
+            verdictEl.style.color = "var(--accent-green)";
+            circleEl.style.borderColor = "var(--accent-green)";
+            sfxVictory();
+            // Святковий салют
+            setTimeout(() => spawnParticles(window.innerWidth * 0.3, window.innerHeight * 0.4, ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b'], 60), 100);
+            setTimeout(() => spawnParticles(window.innerWidth * 0.7, window.innerHeight * 0.4, ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b'], 60), 350);
+        } else if (grade >= 7) {
+            verdictEl.innerHTML = "🌟 Гарний результат! Ти впевнено володієш рядками, але є куди рости.";
+            verdictEl.style.color = "var(--accent-cyan)";
+            circleEl.style.borderColor = "var(--accent-cyan)";
+            sfxSuccess();
+        } else {
+            verdictEl.innerHTML = "🔄 Варто повторити § 3.4 та пройти квест ще раз для закріплення матеріалу!";
+            verdictEl.style.color = "var(--accent-yellow)";
+            circleEl.style.borderColor = "var(--accent-yellow)";
+            sfxError();
+        }
+    }
+
+    function restartGame() {
+        sfxClick();
+        initGame();
+    }
+
+    window.addEventListener('DOMContentLoaded', initGame);
 </script>
 
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("File index.html successfully created!")
